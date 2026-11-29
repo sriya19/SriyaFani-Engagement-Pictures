@@ -16,6 +16,9 @@ import {
 } from "./shared";
 
 const VIEWER_STATE = "sfViewer";
+// The photographer's traditional group photos (named _RAJxxxx) have their
+// own tab; every other photo stays in All photos.
+const isGroupPhoto = (p: Photo) => /^_RAJ/i.test(p.name);
 // Guest notes are delivered privately to the hosts' Google Form
 // ("A note for Sriya & Fani"); only the form owner can read responses.
 const NOTE_FORM = {
@@ -33,6 +36,7 @@ export default function Gallery({ me }: { me: Me }) {
     [next, setNext] = useState<number | null>(null),
     [saved, setSaved] = useState(false),
     [videos, setVideos] = useState(false),
+    [group, setGroup] = useState(false),
     [open, setOpen] = useState<number | null>(null),
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
@@ -71,7 +75,7 @@ export default function Gallery({ me }: { me: Me }) {
 
   const visible = saved
     ? items.filter((i) => i.favorite || keep.has(i.id))
-    : items;
+    : items.filter((i) => isGroupPhoto(i) === group);
 
   function more() {
     if (next !== null && !loading) void get(next, saved);
@@ -158,20 +162,23 @@ export default function Gallery({ me }: { me: Me }) {
       <p className="eyebrow">Sriya &amp; Fani</p>
       <h1>The engagement album</h1>
       <div className="tabs">
-        <button aria-pressed={!saved && !videos} onClick={() => { setVideos(false); setSaved(false); }}>
+        <button aria-pressed={!saved && !videos && !group} onClick={() => { setVideos(false); setGroup(false); setSaved(false); }}>
           All photos
+        </button>
+        <button aria-pressed={group && !saved && !videos} onClick={() => { setVideos(false); setGroup(true); setSaved(false); }}>
+          Group pictures
         </button>
         <button aria-pressed={videos} onClick={() => setVideos(true)}>
           Videos
         </button>
         {guest && (
-          <button aria-pressed={saved && !videos} onClick={() => { setVideos(false); setSaved(true); }}>
+          <button aria-pressed={saved && !videos} onClick={() => { setVideos(false); setGroup(false); setSaved(true); }}>
             My favorites
           </button>
         )}
       </div>
       {videos ? <VideosView server={Boolean(me.videos)} /> : <>
-      {!saved && (
+      {!saved && !group && (
         <p className="albumNote">
           <Lotus />
           <span>These are just the candids. More pictures will be added soon!</span>
@@ -183,14 +190,16 @@ export default function Gallery({ me }: { me: Me }) {
         </p>
       )}
       {open === null && <Message value={message} />}
-      {!visible.length && !loading && !message && (
+      {!visible.length && !loading && !message && (saved || next === null) && (
         <div className="empty">
           <Lotus />
-          <h3>{saved ? "Your favorites" : "The album is being prepared"}</h3>
+          <h3>{saved ? "Your favorites" : group ? "Group pictures are on their way" : "The album is being prepared"}</h3>
           <p>
             {saved
               ? "Open a photo and tap the heart to save it here."
-              : "Selected photographs will appear here when the hosts publish them."}
+              : group
+                ? "Our traditional group photos will appear here soon."
+                : "Selected photographs will appear here when the hosts publish them."}
           </p>
         </div>
       )}
@@ -214,7 +223,7 @@ export default function Gallery({ me }: { me: Me }) {
       </div>
       <div ref={sentinel} className="sentinel" aria-hidden="true" />
       {loading && <p role="status">Loading…</p>}
-      {guest && !saved && !loading && next === null && visible.length > 0 && (
+      {guest && !saved && !group && !loading && next === null && visible.length > 0 && (
         <GuestNote me={me} />
       )}
       {next !== null && !loading && (
