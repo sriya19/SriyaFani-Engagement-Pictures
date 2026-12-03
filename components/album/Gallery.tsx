@@ -166,7 +166,7 @@ export default function Gallery({ me }: { me: Me }) {
           All photos
         </button>
         <button aria-pressed={group && !saved && !videos} onClick={() => { setVideos(false); setGroup(true); setSaved(false); }}>
-          Group pictures
+          Newly added: Group photos
         </button>
         <button aria-pressed={videos} onClick={() => setVideos(true)}>
           Videos
@@ -193,7 +193,7 @@ export default function Gallery({ me }: { me: Me }) {
       {!visible.length && !loading && !message && (saved || next === null) && (
         <div className="empty">
           <Lotus />
-          <h3>{saved ? "Your favorites" : group ? "Group pictures are on their way" : "The album is being prepared"}</h3>
+          <h3>{saved ? "Your favorites" : group ? "Group photos are on their way" : "The album is being prepared"}</h3>
           <p>
             {saved
               ? "Open a photo and tap the heart to save it here."
