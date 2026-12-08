@@ -142,10 +142,13 @@ async function handle(request, env, ctx, guestWeb) {
     if (thumb && method === "POST")
       return uploadPreview(request, env, thumb[1]);
     if (path === "/host/photos" && method === "GET") {
+      // ?show=drafts or ?show=published narrows the list; anything else shows all.
+      const show = url.searchParams.get("show");
+      const where = show === "drafts" ? " WHERE published=0" : show === "published" ? " WHERE published=1" : "";
       const [page, totals] = await Promise.all([
         paginate(
           db.prepare(
-            "SELECT id,name,mime,bytes,preview,published FROM photos ORDER BY created DESC,id LIMIT ? OFFSET ?",
+            "SELECT id,name,mime,bytes,preview,published FROM photos" + where + " ORDER BY created DESC,id LIMIT ? OFFSET ?",
           ),
           [],
           url,

@@ -85,6 +85,7 @@ export default function Host() {
     [confirmDelete, setConfirmDelete] = useState(""),
     [events, setEvents] = useState<EventRow[]>([]),
     [notes, setNotes] = useState<Note[]>([]),
+    [show, setShow] = useState<"all" | "drafts" | "published">("all"),
     [next, setNext] = useState<number | null>(null),
     [busy, setBusy] = useState(false),
     [note, setNote] = useState("");
@@ -97,7 +98,9 @@ export default function Host() {
     setBusy(true);
     setNote("");
     try {
-      const r = await api<Page<any> & { total: number; published: number }>("host/" + target + "?offset=" + start);
+      const r = await api<Page<any> & { total: number; published: number }>(
+        "host/" + target + "?offset=" + start + (target === "photos" && show !== "all" ? "&show=" + show : ""),
+      );
       if (target === "photos") {
         // Uploads add photos to the top while a host scrolls, which shifts the
         // pages. Skip photos that are already in the list so none appear twice.
@@ -156,7 +159,7 @@ export default function Host() {
       setNext(null);
       setNote("");
     }
-  }, [tab]);
+  }, [tab, show]);
   async function change(endpoint: string, data: unknown) {
     setBusy(true);
     try {
@@ -233,7 +236,31 @@ export default function Host() {
       )}
       {tab === "photos" && (
         <>
-          {totals.total > 0 && <p className="photoCount" aria-live="polite">{totals.total} originals · {totals.published} published · {totals.total - totals.published} drafts. Showing {photos.length} of {totals.total}.</p>}
+          {totals.total > 0 && (
+            <div className="photoFilter" role="group" aria-label="Show photos">
+              {([
+                ["all", "All", totals.total],
+                ["drafts", "Unpublished", totals.total - totals.published],
+                ["published", "Published", totals.published],
+              ] as const).map(([value, label, count]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={show === value}
+                  disabled={busy}
+                  onClick={() => { setPhotos([]); setShow(value); }}
+                >
+                  {label} <span>{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {totals.total > 0 && (
+            <p className="photoCount" aria-live="polite">
+              Showing {photos.length} of {show === "drafts" ? totals.total - totals.published : show === "published" ? totals.published : totals.total}
+              {show === "drafts" ? " unpublished photos. Photos you publish here stay on this list until you refresh." : show === "published" ? " published photos." : " photos."}
+            </p>
+          )}
           {!photos.length && !busy && (
             <div className="empty">
               <Lotus />
@@ -435,7 +462,13 @@ export default function Host() {
               className="button light"
               type="button"
               disabled={busy || changing.size > 0}
-              onClick={() => load(tab, next)}
+              onClick={() =>
+                // In a filtered photo list, publishing or unpublishing moves photos
+                // out of the filter, so continue from how many still match it.
+                load(tab, tab === "photos" && show !== "all"
+                  ? photos.filter((p) => Boolean(p.published) === (show === "published")).length
+                  : next)
+              }
             >
               Show more
             </button>
