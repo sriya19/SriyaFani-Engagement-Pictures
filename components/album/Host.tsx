@@ -99,7 +99,13 @@ export default function Host() {
     try {
       const r = await api<Page<any> & { total: number; published: number }>("host/" + target + "?offset=" + start);
       if (target === "photos") {
-        setPhotos((v) => (start ? [...v, ...r.items] : r.items));
+        // Uploads add photos to the top while a host scrolls, which shifts the
+        // pages. Skip photos that are already in the list so none appear twice.
+        setPhotos((v) => {
+          if (!start) return r.items;
+          const seen = new Set(v.map((p) => p.id));
+          return [...v, ...r.items.filter((p: Photo) => !seen.has(p.id))];
+        });
         setTotals({ total: r.total, published: r.published });
       }
       if (target === "guests")
