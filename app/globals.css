@@ -733,6 +733,34 @@ body > main {
 .records {
   margin-bottom: 1rem;
 }
+.activityRecord {
+  flex-wrap: nowrap;
+}
+.activityThumb {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  background: #e8e8d6;
+}
+.activityThumb img,
+.activityThumb .noPreview {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  display: block;
+}
+.activityThumb .noPreview span {
+  display: none;
+}
+.activityThumb .noPreview svg {
+  width: 24px;
+  height: 24px;
+}
+.activityText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .content .actions {
   margin-top: 0.65rem;
 }

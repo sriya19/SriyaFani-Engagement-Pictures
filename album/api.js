@@ -255,7 +255,7 @@ async function handle(request, env, ctx, guestWeb) {
       return json(
         await paginate(
           db.prepare(
-            "SELECT a.id,a.action,a.created,g.name AS guest,g.phone,p.name AS photo FROM activity a JOIN guests g ON a.guest=g.id JOIN photos p ON a.photo=p.id ORDER BY a.id DESC LIMIT ? OFFSET ?",
+            "SELECT a.id,a.action,a.created,g.name AS guest,g.phone,p.name AS photo,p.id AS photo_id,p.preview FROM activity a JOIN guests g ON a.guest=g.id JOIN photos p ON a.photo=p.id ORDER BY a.id DESC LIMIT ? OFFSET ?",
           ),
           [],
           url,

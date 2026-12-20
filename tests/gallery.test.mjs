@@ -292,6 +292,8 @@ test("verified approval gates previews and original bytes, and favorites and dow
     );
     assert.equal(a.items[0].phone, phone);
     assert.equal(a.items[0].photo, "fixture.jpg");
+    assert.equal(a.items[0].photo_id, p.id);
+    assert.ok("preview" in a.items[0]);
     await decode(
       await call("host/guest", {
         headers: admin,

@@ -27,6 +27,8 @@ type EventRow = {
   guest: string;
   phone: string;
   photo: string;
+  photo_id: string;
+  preview: string | null;
   action: string;
   created: number;
 };
@@ -426,8 +428,11 @@ export default function Host() {
           {events.length ? (
             <div className="records">
               {events.map((e) => (
-                <article className="record" key={e.id}>
-                  <div>
+                <article className="record activityRecord" key={e.id}>
+                  <div className="activityThumb">
+                    <Cover photo={{ id: e.photo_id, name: e.photo, bytes: 0, preview: e.preview }} />
+                  </div>
+                  <div className="activityText">
                     <strong>{labels[e.action]}</strong>
                     <span>{e.photo}</span>
                     <small>
