@@ -17,7 +17,7 @@ import {
 
 const VIEWER_STATE = "sfViewer";
 // The photographer's traditional group photos (named _RAJxxxx) have their
-// own tab; every other photo stays in All photos.
+// own tab; every other photo is in Candids.
 const isGroupPhoto = (p: Photo) => /^_RAJ/i.test(p.name);
 // Guest notes are delivered privately to the hosts' Google Form
 // ("A note for Sriya & Fani"); only the form owner can read responses.
@@ -36,7 +36,7 @@ export default function Gallery({ me }: { me: Me }) {
     [next, setNext] = useState<number | null>(null),
     [saved, setSaved] = useState(false),
     [videos, setVideos] = useState(false),
-    [group, setGroup] = useState(false),
+    [group, setGroup] = useState(true),
     [open, setOpen] = useState<number | null>(null),
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
@@ -162,11 +162,11 @@ export default function Gallery({ me }: { me: Me }) {
       <p className="eyebrow">Sriya &amp; Fani</p>
       <h1>The engagement album</h1>
       <div className="tabs">
-        <button aria-pressed={!saved && !videos && !group} onClick={() => { setVideos(false); setGroup(false); setSaved(false); }}>
-          All photos
-        </button>
         <button aria-pressed={group && !saved && !videos} onClick={() => { setVideos(false); setGroup(true); setSaved(false); }}>
           Newly added: Group photos
+        </button>
+        <button aria-pressed={!saved && !videos && !group} onClick={() => { setVideos(false); setGroup(false); setSaved(false); }}>
+          Candids
         </button>
         <button aria-pressed={videos} onClick={() => setVideos(true)}>
           Videos
@@ -178,12 +178,6 @@ export default function Gallery({ me }: { me: Me }) {
         )}
       </div>
       {videos ? <VideosView server={Boolean(me.videos)} /> : <>
-      {!saved && !group && (
-        <p className="albumNote">
-          <Lotus />
-          <span>These are just the candids. More pictures will be added soon!</span>
-        </p>
-      )}
       {visible.length > 0 && (
         <p className="galleryHint">
           Tap any photo to see it full screen, then swipe to browse.
@@ -193,7 +187,7 @@ export default function Gallery({ me }: { me: Me }) {
       {!visible.length && !loading && !message && (saved || next === null) && (
         <div className="empty">
           <Lotus />
-          <h3>{saved ? "Your favorites" : group ? "Group photos are on their way" : "The album is being prepared"}</h3>
+          <h3>{saved ? "Your favorites" : group ? "Group photos are on their way" : "Candids are on their way"}</h3>
           <p>
             {saved
               ? "Open a photo and tap the heart to save it here."
@@ -223,7 +217,7 @@ export default function Gallery({ me }: { me: Me }) {
       </div>
       <div ref={sentinel} className="sentinel" aria-hidden="true" />
       {loading && <p role="status">Loading…</p>}
-      {guest && !saved && !group && !loading && next === null && visible.length > 0 && (
+      {guest && !saved && !loading && next === null && visible.length > 0 && (
         <GuestNote me={me} />
       )}
       {next !== null && !loading && (
